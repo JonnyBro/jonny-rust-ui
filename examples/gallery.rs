@@ -15,7 +15,9 @@ use gpui_kit::*;
 use jonny_rust_ui::appearance::AppearanceSettings;
 use jonny_rust_ui::badge::{Badge, Tone, dot};
 use jonny_rust_ui::page::{PageHeader, toolbar};
-use jonny_rust_ui::shell::{body, nav_group, nav_item, sidebar, status_bar, status_item, switcher};
+use jonny_rust_ui::shell::{
+	body, nav_group, nav_group_with, nav_item, sidebar, status_bar, status_item, switcher,
+};
 use jonny_rust_ui::table::{table_frame, table_head, table_row};
 use jonny_rust_ui::theme::{self, Accent, Appearance, Brand, Mono};
 
@@ -32,6 +34,7 @@ struct Gallery {
 	input: Entity<InputState>,
 	tab: usize,
 	selected: usize,
+	folded: bool,
 	checked: bool,
 	on: bool,
 }
@@ -121,6 +124,27 @@ impl Gallery {
 			)
 			.into_any_element(),
 		];
+		let fold = Button::new("fold")
+			.icon(Icon::new(match self.folded {
+				true => IconName::ChevronRight,
+				false => IconName::ChevronDown,
+			}))
+			.ghost()
+			.xsmall()
+			.on_click(cx.listener(|this, _, _, cx| {
+				this.folded = !this.folded;
+				cx.notify();
+			}));
+		let advanced = (!self.folded).then(|| {
+			nav_item(
+				"logs-item",
+				Icon::new(IconName::FileText),
+				"Logs",
+				false,
+				cx,
+			)
+			.into_any_element()
+		});
 		let settings = self.nav(
 			"settings",
 			IconName::Settings,
@@ -130,7 +154,10 @@ impl Gallery {
 		);
 		sidebar(
 			switcher(icon, "Gallery", "jonny-rust-ui", true, cx),
-			[nav_group("Main", items, cx)],
+			[
+				nav_group("Main", items, cx),
+				nav_group_with("Advanced", fold, advanced, cx),
+			],
 			settings,
 			cx,
 		)
@@ -347,6 +374,7 @@ fn main() {
 					input,
 					tab: 0,
 					selected: 1,
+					folded: false,
 					checked: true,
 					on: true,
 				})

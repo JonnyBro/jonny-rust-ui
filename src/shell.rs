@@ -31,6 +31,14 @@ pub fn body(sidebar: impl IntoElement, page: impl IntoElement, cx: &App) -> Div 
 		)
 }
 
+/// The width `body` leaves for the page. gpui knows sizes only after layout, so
+/// views that hide table columns go by this.
+pub fn page_width(window: &Window, cx: &App) -> Pixels {
+	let margin = window.rem_size() * 0.5;
+	let borders = px(2.);
+	window.viewport_size().width - sidebar_width(cx) - margin - borders
+}
+
 /// A rounded surface on the window background.
 pub fn panel(cx: &App) -> Div {
 	let theme = cx.theme();
@@ -73,16 +81,37 @@ pub fn nav_group(
 	items: impl IntoIterator<Item = AnyElement>,
 	cx: &App,
 ) -> Div {
+	group(title.into(), None, items, cx)
+}
+
+/// `action` sits at the end of the title row, for example a fold button.
+pub fn nav_group_with(
+	title: impl Into<SharedString>,
+	action: impl IntoElement,
+	items: impl IntoIterator<Item = AnyElement>,
+	cx: &App,
+) -> Div {
+	group(title.into(), Some(action.into_any_element()), items, cx)
+}
+
+fn group(
+	title: SharedString,
+	action: Option<AnyElement>,
+	items: impl IntoIterator<Item = AnyElement>,
+	cx: &App,
+) -> Div {
 	v_flex()
 		.gap_0p5()
 		.child(
-			div()
-				.px_2p5()
-				.py_1()
+			h_flex()
+				.h(rems(1.75))
+				.pl_2p5()
+				.pr_1()
 				.text_xs()
 				.font_medium()
 				.text_color(cx.theme().muted_foreground)
-				.child(title.into()),
+				.child(div().flex_1().min_w_0().truncate().child(title))
+				.children(action),
 		)
 		.children(items)
 }
