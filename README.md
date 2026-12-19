@@ -26,7 +26,7 @@ wayland, xkbcommon, xcb and Vulkan headers.
 1. Add the dependency:
 
    ```toml
-   jonny-rust-ui = { git = "https://github.com/JonnyBro/jonny-rust-ui", tag = "v0.1.1" }
+   jonny-rust-ui = { git = "https://github.com/JonnyBro/jonny-rust-ui", tag = "v0.1.2" }
    ```
 
 1. Call `install` once, right after `gpui_kit::init`:
@@ -44,6 +44,8 @@ Notes:
 
 - The window root needs `cx.theme().sidebar` as its background, the page panel
   lies on top of it.
+- For dropped files put `shell::drop_highlight` last in the root. A background on
+  the root itself stays hidden under the page.
 - Set the language with `rust_i18n::set_locale`, the crate follows it. Keep
   `rust-i18n` on the same major version as here.
 - The app and this crate need the same `gpui-kit` version, or the types won't
