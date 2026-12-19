@@ -16,9 +16,10 @@ use jonny_rust_ui::appearance::AppearanceSettings;
 use jonny_rust_ui::badge::{Badge, Tone, dot};
 use jonny_rust_ui::page::{PageHeader, toolbar};
 use jonny_rust_ui::shell::{
-	body, nav_group, nav_group_with, nav_item, sidebar, status_bar, status_item, switcher,
+	body, drop_highlight, nav_group, nav_group_with, nav_item, sidebar, status_bar, status_item,
+	switcher,
 };
-use jonny_rust_ui::table::{table_frame, table_head, table_row};
+use jonny_rust_ui::table::{framed_table, table_head, table_row};
 use jonny_rust_ui::theme::{self, Accent, Appearance, Brand, Mono};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -35,9 +36,12 @@ struct Gallery {
 	tab: usize,
 	selected: usize,
 	folded: bool,
+	refreshing: bool,
 	checked: bool,
 	on: bool,
 }
+
+const ROW_HEIGHT: Pixels = px(41.);
 
 const ROWS: [(&str, &str, &str, Tone, &str); 6] = [
 	(
@@ -188,7 +192,7 @@ impl Gallery {
 					Tone::Muted => badge.hollow(),
 					_ => badge,
 				};
-				table_row(("row", ix), rems(2.75), self.selected == ix, cx)
+				table_row(("row", ix), ROW_HEIGHT, self.selected == ix, cx)
 					.on_click(cx.listener(move |this, _, _, cx| {
 						this.selected = ix;
 						cx.notify();
@@ -206,13 +210,36 @@ impl Gallery {
 					))
 			})
 			.collect::<Vec<_>>();
+		let body = v_flex()
+			.id("rows")
+			.flex_1()
+			.min_h_0()
+			.overflow_y_scroll()
+			.children(rows);
 		v_flex()
 			.size_full()
 			.child(
 				PageHeader::new("Table")
 					.count(ROWS.len())
 					.subtitle("Android 14 / Horizon OS v210")
-					.refresh("Refresh", |_, _, _| {}),
+					.refresh(
+						"Refresh",
+						cx.listener(|this, _, _, cx| {
+							this.refreshing = true;
+							cx.notify();
+							cx.spawn(async move |this, cx| {
+								cx.background_executor()
+									.timer(std::time::Duration::from_secs(2))
+									.await;
+								let _ = this.update(cx, |this, cx| {
+									this.refreshing = false;
+									cx.notify();
+								});
+							})
+							.detach();
+						}),
+					)
+					.refreshing(self.refreshing),
 			)
 			.child(
 				toolbar()
@@ -221,7 +248,7 @@ impl Gallery {
 					.child(Button::new("folder").outline().label("Install folder..."))
 					.child(Button::new("apk").primary().label("Install APK...")),
 			)
-			.child(table_frame(cx).child(head).children(rows))
+			.child(framed_table(head, body, ROWS.len(), ROW_HEIGHT, cx))
 	}
 
 	fn controls(&self, cx: &mut Context<Self>) -> Div {
@@ -308,6 +335,7 @@ impl Render for Gallery {
 			.child(dot(Tone::Success, cx))
 			.child("Quest 3S");
 		v_flex()
+			.relative()
 			.size_full()
 			.bg(cx.theme().sidebar)
 			.text_color(cx.theme().foreground)
@@ -333,6 +361,7 @@ impl Render for Gallery {
 							.child(concat!("v", env!("CARGO_PKG_VERSION"))),
 					),
 			)
+			.child(drop_highlight(cx))
 	}
 }
 
@@ -375,6 +404,7 @@ fn main() {
 					tab: 0,
 					selected: 1,
 					folded: false,
+					refreshing: false,
 					checked: true,
 					on: true,
 				})
