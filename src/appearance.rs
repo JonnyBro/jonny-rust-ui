@@ -6,10 +6,41 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 use rust_i18n::t;
 
-use crate::page::field;
+use crate::settings::{Setting, setting_group};
 use crate::theme::{self, Appearance, Mode, SCALE_MAX, SCALE_MIN, Scheme};
 
 type OnChange = Rc<dyn Fn(&Appearance, &mut Window, &mut App)>;
+type OnLanguage = Rc<dyn Fn(Option<&'static str>, &mut Window, &mut App)>;
+
+struct Languages {
+	current: Option<&'static str>,
+	choices: &'static [(&'static str, &'static str)],
+	on_change: OnLanguage,
+}
+
+impl Languages {
+	fn buttons(&self) -> Div {
+		let system = (None, t!("appearance.language_system").into_owned());
+		let choices = self
+			.choices
+			.iter()
+			.map(|(code, name)| (Some(*code), (*name).to_owned()));
+		let buttons =
+			std::iter::once(system)
+				.chain(choices)
+				.enumerate()
+				.map(|(ix, (code, name))| {
+					let on_change = self.on_change.clone();
+					Button::new(("language", ix))
+						.label(name)
+						.small()
+						.outline()
+						.selected(self.current == code)
+						.on_click(move |_, window, cx| on_change(code, window, cx))
+				});
+		h_flex().flex_wrap().gap_1().children(buttons)
+	}
+}
 
 /// The theme, scheme and scale settings. A choice applies at once; `on_change`
 /// only has to save it. The scale is read back with `theme::scale`.
@@ -17,6 +48,7 @@ type OnChange = Rc<dyn Fn(&Appearance, &mut Window, &mut App)>;
 pub struct AppearanceSettings {
 	current: Appearance,
 	on_change: OnChange,
+	languages: Option<Languages>,
 }
 
 impl AppearanceSettings {
@@ -27,7 +59,24 @@ impl AppearanceSettings {
 		Self {
 			current,
 			on_change: Rc::new(on_change),
+			languages: None,
 		}
+	}
+
+	/// `choices` are locale codes with names in their own language, `None` is the
+	/// system language. The app sets the locale itself.
+	pub fn languages(
+		mut self,
+		current: Option<&'static str>,
+		choices: &'static [(&'static str, &'static str)],
+		on_change: impl Fn(Option<&'static str>, &mut Window, &mut App) + 'static,
+	) -> Self {
+		self.languages = Some(Languages {
+			current,
+			choices,
+			on_change: Rc::new(on_change),
+		});
+		self
 	}
 
 	fn choose(
@@ -200,20 +249,19 @@ fn scale_control(cx: &App) -> Div {
 
 impl RenderOnce for AppearanceSettings {
 	fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-		let label = |key: &str| t!(key).into_owned();
-		v_flex()
-			.gap_5()
-			.child(field(label("appearance.theme"), self.modes(), cx))
-			.child(field(
-				label("appearance.dark_scheme"),
-				self.schemes(true, cx),
-				cx,
-			))
-			.child(field(
-				label("appearance.light_scheme"),
-				self.schemes(false, cx),
-				cx,
-			))
-			.child(field(label("appearance.scale"), scale_control(cx), cx))
+		let row = |key: &str, control: Div| {
+			Setting::new(t!(key).into_owned(), control).into_any_element()
+		};
+		let language = self
+			.languages
+			.as_ref()
+			.map(|languages| row("appearance.language", languages.buttons()));
+		let rows = [
+			row("appearance.scale", scale_control(cx)),
+			row("appearance.theme", self.modes()),
+			row("appearance.dark_scheme", self.schemes(true, cx)),
+			row("appearance.light_scheme", self.schemes(false, cx)),
+		];
+		setting_group(None, language.into_iter().chain(rows))
 	}
 }

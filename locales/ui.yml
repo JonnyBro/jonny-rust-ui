@@ -1,4 +1,24 @@
 _version: 2
+settings.title:
+  en: "Settings"
+  ru: "Настройки"
+  uk: "Налаштування"
+settings.look:
+  en: "Appearance and language"
+  ru: "Вид и язык"
+  uk: "Вигляд і мова"
+settings.app:
+  en: "Application"
+  ru: "Приложение"
+  uk: "Застосунок"
+appearance.language:
+  en: "Language"
+  ru: "Язык"
+  uk: "Мова"
+appearance.language_system:
+  en: "System"
+  ru: "Системный"
+  uk: "Системна"
 appearance.theme:
   en: "Theme"
   ru: "Тема"
