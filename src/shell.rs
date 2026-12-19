@@ -1,0 +1,196 @@
+use gpui_kit::assets::IconName;
+use gpui_kit::component::sidebar::SidebarHeader;
+use gpui_kit::component::{ActiveTheme, Icon, Sizable, StyledExt, h_flex, v_flex};
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use crate::badge::{Tone, dot};
+use crate::theme::scale;
+
+/// Grows with the interface scale, so labels keep fitting.
+pub fn sidebar_width(cx: &App) -> Pixels {
+	px(228. * scale(cx))
+}
+
+/// The window under the title bar: the sidebar and the page in a rounded panel.
+/// Add a logs panel and `status_bar` below it.
+pub fn body(sidebar: impl IntoElement, page: impl IntoElement, cx: &App) -> Div {
+	h_flex()
+		.flex_1()
+		.min_h_0()
+		.w_full()
+		.items_stretch()
+		.child(sidebar)
+		.child(
+			div()
+				.flex_1()
+				.min_w_0()
+				.pt_2()
+				.pr_2()
+				.child(panel(cx).size_full().child(page)),
+		)
+}
+
+/// A rounded surface on the window background.
+pub fn panel(cx: &App) -> Div {
+	let theme = cx.theme();
+	div()
+		.rounded(theme.radius_lg)
+		.border_1()
+		.border_color(theme.border)
+		.bg(theme.background)
+		.overflow_hidden()
+}
+
+/// `header` is usually a `switcher`, `footer` the settings item.
+pub fn sidebar(
+	header: impl IntoElement,
+	groups: impl IntoIterator<Item = Div>,
+	footer: impl IntoElement,
+	cx: &App,
+) -> Div {
+	v_flex()
+		.w(sidebar_width(cx))
+		.flex_shrink_0()
+		.p_2()
+		.gap_2()
+		.text_color(cx.theme().sidebar_foreground)
+		.child(header)
+		.child(
+			v_flex()
+				.id("sidebar-groups")
+				.flex_1()
+				.min_h_0()
+				.gap_2()
+				.overflow_y_scroll()
+				.children(groups),
+		)
+		.child(footer)
+}
+
+pub fn nav_group(
+	title: impl Into<SharedString>,
+	items: impl IntoIterator<Item = AnyElement>,
+	cx: &App,
+) -> Div {
+	v_flex()
+		.gap_0p5()
+		.child(
+			div()
+				.px_2p5()
+				.py_1()
+				.text_xs()
+				.font_medium()
+				.text_color(cx.theme().muted_foreground)
+				.child(title.into()),
+		)
+		.children(items)
+}
+
+/// Add `on_click`, and a count or a badge as a child.
+pub fn nav_item(
+	id: impl Into<ElementId>,
+	icon: impl Into<Icon>,
+	label: impl Into<SharedString>,
+	active: bool,
+	cx: &App,
+) -> Stateful<Div> {
+	let theme = cx.theme();
+	let icon = icon.into().small().text_color(if active {
+		theme.link
+	} else {
+		theme.muted_foreground
+	});
+	h_flex()
+		.id(id)
+		.w_full()
+		.flex_shrink_0()
+		.h(rems(2.25))
+		.px_2p5()
+		.gap_2p5()
+		.rounded(theme.radius)
+		.cursor_pointer()
+		.when(active, |item| item.bg(theme.sidebar_accent).font_medium())
+		.hover(|item| item.bg(theme.sidebar_accent))
+		.child(icon)
+		.child(div().flex_1().min_w_0().truncate().child(label.into()))
+}
+
+/// The app icon. `state` puts a connection dot on its corner.
+pub fn app_icon(image: impl Into<ImageSource>, state: Option<Tone>, cx: &App) -> Div {
+	let ground = cx.theme().sidebar;
+	div()
+		.relative()
+		.flex_shrink_0()
+		.size_8()
+		.child(img(image).size_full())
+		.children(state.map(|tone| {
+			div()
+				.absolute()
+				.right(px(-4.))
+				.bottom(px(-4.))
+				.p(px(2.))
+				.rounded_full()
+				.bg(ground)
+				.child(dot(tone, cx))
+		}))
+}
+
+/// The top left corner: the app icon and what the user works with. With `menu`
+/// it shows a chevron; attach the menu itself with `dropdown_menu`.
+pub fn switcher(
+	icon: impl IntoElement,
+	title: impl Into<SharedString>,
+	subtitle: impl Into<SharedString>,
+	menu: bool,
+	cx: &App,
+) -> SidebarHeader {
+	let muted = cx.theme().muted_foreground;
+	SidebarHeader::new().w_full().child(
+		h_flex()
+			.w_full()
+			.gap_2p5()
+			.child(icon)
+			.child(
+				v_flex()
+					.flex_1()
+					.min_w_0()
+					.child(div().truncate().font_semibold().child(title.into()))
+					.child(
+						div()
+							.truncate()
+							.text_xs()
+							.text_color(muted)
+							.child(subtitle.into()),
+					),
+			)
+			.when(menu, |row| {
+				row.child(
+					Icon::new(IconName::ChevronsUpDown)
+						.small()
+						.text_color(muted),
+				)
+			}),
+	)
+}
+
+/// Add `status_item`s as children, then a `flex_1` spacer, then the right side.
+pub fn status_bar(cx: &App) -> Div {
+	h_flex()
+		.w_full()
+		.flex_shrink_0()
+		.h(rems(2.25))
+		.px_4()
+		.gap_5()
+		.overflow_hidden()
+		.text_sm()
+		.text_color(cx.theme().sidebar_foreground)
+}
+
+pub fn status_item(icon: Option<Icon>, text: impl Into<SharedString>) -> Div {
+	h_flex()
+		.flex_shrink_0()
+		.gap_1p5()
+		.children(icon.map(|icon| icon.small()))
+		.child(text.into())
+}
