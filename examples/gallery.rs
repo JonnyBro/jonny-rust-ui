@@ -15,6 +15,7 @@ use gpui_kit::*;
 use jonny_rust_ui::appearance::AppearanceSettings;
 use jonny_rust_ui::badge::{Badge, Tone, dot};
 use jonny_rust_ui::page::{PageHeader, toolbar};
+use jonny_rust_ui::settings::{Section, Setting, SettingsPage, setting_group};
 use jonny_rust_ui::shell::{
 	body, drop_highlight, nav_group, nav_group_with, nav_item, sidebar, status_bar, status_item,
 	switcher,
@@ -31,6 +32,8 @@ enum Page {
 
 struct Gallery {
 	page: Page,
+	section: usize,
+	language: Option<&'static str>,
 	appearance: Appearance,
 	input: Entity<InputState>,
 	tab: usize,
@@ -40,6 +43,8 @@ struct Gallery {
 	checked: bool,
 	on: bool,
 }
+
+const LANGUAGES: &[(&str, &str)] = &[("en", "English"), ("ru", "Русский"), ("uk", "Українська")];
 
 const ROW_HEIGHT: Pixels = px(41.);
 
@@ -305,20 +310,83 @@ impl Gallery {
 			)
 	}
 
-	fn settings(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+	fn look(&self, cx: &mut Context<Self>) -> AppearanceSettings {
 		let gallery = cx.entity().downgrade();
-		let settings = AppearanceSettings::new(self.appearance.clone(), move |next, _, cx| {
-			let _ = gallery.update(cx, |this, cx| {
-				this.appearance = next.clone();
+		let this = gallery.clone();
+		AppearanceSettings::new(self.appearance.clone(), move |next, _, cx| {
+			let _ = gallery.update(cx, |gallery, cx| {
+				gallery.appearance = next.clone();
+				cx.notify();
+			});
+		})
+		.languages(self.language, LANGUAGES, move |code, window, cx| {
+			rust_i18n::set_locale(code.unwrap_or("en"));
+			window.refresh();
+			let _ = this.update(cx, |gallery, _| gallery.language = code);
+		})
+	}
+
+	fn accounts(&self) -> Div {
+		let check = || Button::new("check-key").outline().label("Check");
+		let key = h_flex()
+			.gap_2()
+			.child(Input::new(&self.input))
+			.child(check());
+		v_flex()
+			.gap_6()
+			.child(setting_group(
+				Some("CurseForge".into()),
+				[Setting::new("API key", key)
+					.hint("Get one at console.curseforge.com and paste it here.")
+					.into_any_element()],
+			))
+			.child(setting_group(
+				Some("Patreon".into()),
+				[Setting::new(
+					"Sign in",
+					Button::new("patreon").outline().label("Import..."),
+				)
+				.into_any_element()],
+			))
+	}
+
+	fn settings(&self, cx: &mut Context<Self>) -> SettingsPage {
+		let gallery = cx.entity().downgrade();
+		let content = match self.section {
+			0 => self.look(cx).into_any_element(),
+			1 => self.accounts().into_any_element(),
+			_ => setting_group(
+				None,
+				[Setting::new(
+					"Updates",
+					Checkbox::new("updates")
+						.label("Check for a new version at start")
+						.checked(true),
+				)
+				.into_any_element()],
+			)
+			.into_any_element(),
+		};
+		let sections = [
+			Section::look(),
+			Section::new(Icon::new(IconName::User), "Accounts"),
+			Section::app(),
+		];
+		let page = SettingsPage::new(sections, self.section, content, move |ix, _, cx| {
+			let _ = gallery.update(cx, |gallery, cx| {
+				gallery.section = ix;
 				cx.notify();
 			});
 		});
-		v_flex()
-			.id("settings-page")
-			.size_full()
-			.overflow_y_scroll()
-			.child(PageHeader::new("Settings"))
-			.child(div().px_5().pb_5().child(settings))
+		match self.section {
+			1 => page.footer(
+				h_flex()
+					.gap_2()
+					.child(Button::new("save").primary().label("Save"))
+					.child(Button::new("revert").ghost().label("Revert")),
+			),
+			_ => page,
+		}
 	}
 }
 
@@ -372,9 +440,11 @@ fn main() {
 		Some("green") => Accent::GREEN,
 		_ => Accent::BLUE,
 	};
-	if let Some(locale) = std::env::args().nth(2) {
-		rust_i18n::set_locale(&locale);
-	}
+	let language = std::env::args()
+		.nth(2)
+		.and_then(|arg| LANGUAGES.iter().find(|(code, _)| *code == arg))
+		.map(|(code, _)| *code);
+	rust_i18n::set_locale(language.unwrap_or("en"));
 	gpui_kit::application()
 		.with_assets(gpui_kit::assets::Assets)
 		.run(move |cx: &mut App| {
@@ -399,6 +469,8 @@ fn main() {
 				let input = cx.new(|cx| InputState::new(window, cx).placeholder("Filter"));
 				cx.new(|_| Gallery {
 					page: Page::Table,
+					section: 0,
+					language,
 					appearance,
 					input,
 					tab: 0,
