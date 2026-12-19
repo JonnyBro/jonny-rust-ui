@@ -11,6 +11,7 @@ pub struct PageHeader {
 	count: Option<SharedString>,
 	subtitle: Option<SharedString>,
 	refresh: Option<Button>,
+	refreshing: bool,
 	actions: Vec<AnyElement>,
 }
 
@@ -21,6 +22,7 @@ impl PageHeader {
 			count: None,
 			subtitle: None,
 			refresh: None,
+			refreshing: false,
 			actions: Vec::new(),
 		}
 	}
@@ -52,6 +54,12 @@ impl PageHeader {
 		self
 	}
 
+	/// Spins the refresh button.
+	pub fn refreshing(mut self, refreshing: bool) -> Self {
+		self.refreshing = refreshing;
+		self
+	}
+
 	pub fn action(mut self, action: impl IntoElement) -> Self {
 		self.actions.push(action.into_any_element());
 		self
@@ -69,7 +77,7 @@ impl RenderOnce for PageHeader {
 				self.count
 					.map(|count| div().text_xl().text_color(muted).child(count)),
 			)
-			.children(self.refresh);
+			.children(self.refresh.map(|button| button.loading(self.refreshing)));
 		h_flex()
 			.w_full()
 			.flex_shrink_0()
