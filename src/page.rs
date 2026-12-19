@@ -1,5 +1,6 @@
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{ActiveTheme, Icon, Sizable, StyledExt, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -10,6 +11,7 @@ pub struct PageHeader {
 	title: SharedString,
 	count: Option<SharedString>,
 	subtitle: Option<SharedString>,
+	subtitle_tooltip: Option<SharedString>,
 	refresh: Option<Button>,
 	refreshing: bool,
 	actions: Vec<AnyElement>,
@@ -21,6 +23,7 @@ impl PageHeader {
 			title: title.into(),
 			count: None,
 			subtitle: None,
+			subtitle_tooltip: None,
 			refresh: None,
 			refreshing: false,
 			actions: Vec::new(),
@@ -34,6 +37,12 @@ impl PageHeader {
 
 	pub fn subtitle(mut self, subtitle: impl Into<SharedString>) -> Self {
 		self.subtitle = Some(subtitle.into());
+		self
+	}
+
+	/// Details for the subtitle, can have several lines.
+	pub fn subtitle_tooltip(mut self, text: impl Into<SharedString>) -> Self {
+		self.subtitle_tooltip = Some(text.into());
 		self
 	}
 
@@ -78,6 +87,21 @@ impl RenderOnce for PageHeader {
 					.map(|count| div().text_xl().text_color(muted).child(count)),
 			)
 			.children(self.refresh.map(|button| button.loading(self.refreshing)));
+		let tooltip = self.subtitle_tooltip;
+		let subtitle = self.subtitle.map(|subtitle| {
+			div()
+				.id("page-subtitle")
+				// Only as wide as the text, so the tooltip doesn't show beside it.
+				.self_start()
+				.max_w_full()
+				.truncate()
+				.text_sm()
+				.text_color(muted)
+				.child(subtitle)
+				.when_some(tooltip, |subtitle, text| {
+					subtitle.tooltip(move |window, cx| Tooltip::new(text.clone()).build(window, cx))
+				})
+		});
 		h_flex()
 			.w_full()
 			.flex_shrink_0()
@@ -87,11 +111,11 @@ impl RenderOnce for PageHeader {
 			.pt_4()
 			.pb_3()
 			.child(
-				v_flex().flex_1().min_w(rems(14.)).child(title).children(
-					self.subtitle.map(|subtitle| {
-						div().truncate().text_sm().text_color(muted).child(subtitle)
-					}),
-				),
+				v_flex()
+					.flex_1()
+					.min_w(rems(14.))
+					.child(title)
+					.children(subtitle),
 			)
 			.children(self.actions)
 	}

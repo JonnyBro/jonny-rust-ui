@@ -227,6 +227,7 @@ impl Gallery {
 				PageHeader::new("Table")
 					.count(ROWS.len())
 					.subtitle("Android 14 / Horizon OS v210")
+					.subtitle_tooltip("Build 1234\nSecurity patch 2026-11-01")
 					.refresh(
 						"Refresh",
 						cx.listener(|this, _, _, cx| {
