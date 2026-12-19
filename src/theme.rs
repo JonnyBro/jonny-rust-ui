@@ -25,9 +25,6 @@ pub struct Accent {
 	/// Links, focus rings and active icons.
 	pub dark_text: &'static str,
 	pub light_text: &'static str,
-	/// The background of a selected row.
-	pub dark_row: &'static str,
-	pub light_row: &'static str,
 }
 
 impl Accent {
@@ -38,8 +35,6 @@ impl Accent {
 		on_primary: "#ffffff",
 		dark_text: "#60a5fa",
 		light_text: "#1d4ed8",
-		dark_row: "#14203a",
-		light_row: "#dbeafe",
 	};
 	pub const RED: Self = Self {
 		primary: "#dc2626",
@@ -48,8 +43,6 @@ impl Accent {
 		on_primary: "#ffffff",
 		dark_text: "#f87171",
 		light_text: "#b91c1c",
-		dark_row: "#2c1414",
-		light_row: "#fee2e2",
 	};
 	pub const ORANGE: Self = Self {
 		primary: "#f97316",
@@ -58,8 +51,6 @@ impl Accent {
 		on_primary: "#1c0a02",
 		dark_text: "#fb923c",
 		light_text: "#c2410c",
-		dark_row: "#26180d",
-		light_row: "#ffedd5",
 	};
 	pub const GREEN: Self = Self {
 		primary: "#22c55e",
@@ -68,8 +59,6 @@ impl Accent {
 		on_primary: "#052e12",
 		dark_text: "#4ade80",
 		light_text: "#15803d",
-		dark_row: "#12261a",
-		light_row: "#dcfce7",
 	};
 }
 
@@ -92,8 +81,6 @@ impl Brand {
 			("$on_primary", a.on_primary),
 			("$dark_text", a.dark_text),
 			("$light_text", a.light_text),
-			("$dark_row", a.dark_row),
-			("$light_row", a.light_row),
 		]
 		.iter()
 		.fold(THEMES.to_owned(), |text, (from, to)| text.replace(from, to))

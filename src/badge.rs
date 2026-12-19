@@ -70,7 +70,7 @@ impl RenderOnce for Badge {
 				.border_2()
 				.border_color(self.tone.color(cx))
 		});
-		h_flex()
+		let pill = h_flex()
 			.flex_shrink_0()
 			.gap_1p5()
 			.px_2()
@@ -86,6 +86,8 @@ impl RenderOnce for Badge {
 				_ => theme.foreground,
 			})
 			.child(mark)
-			.child(self.text)
+			.child(self.text);
+		// A block parent would stretch the pill, so a row holds it.
+		h_flex().child(pill)
 	}
 }

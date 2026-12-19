@@ -174,7 +174,7 @@ impl Gallery {
 							.text_color(muted)
 							.child(*package)
 							.into_any_element(),
-						size.into_any_element(),
+						div().text_sm().child(*size).into_any_element(),
 						badge.into_any_element(),
 					))
 			})
@@ -331,6 +331,10 @@ fn main() {
 					size(px(1100.), px(720.)),
 					cx,
 				))),
+				titlebar: Some(TitlebarOptions {
+					title: Some(name.into()),
+					..Default::default()
+				}),
 				..Default::default()
 			};
 			gpui_kit::open_window(options, cx, |window, cx| {

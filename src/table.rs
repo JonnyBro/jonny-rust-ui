@@ -28,8 +28,6 @@ pub fn table_head(cx: &App) -> Div {
 		.gap_4()
 		// The frame clips to a rectangle, so its corners need rounding here too.
 		.rounded_t(theme.radius)
-		.border_b_1()
-		.border_color(theme.border)
 		.bg(theme.table_head)
 		.text_sm()
 		.font_medium()
@@ -51,7 +49,8 @@ pub fn table_row(
 		.h(height)
 		.px_4()
 		.gap_4()
-		.border_b_1()
+		// On top, so the last row doesn't double the frame's border.
+		.border_t_1()
 		.border_color(theme.table_row_border)
 		.map(|row| match selected {
 			true => row.bg(theme.list_active),

@@ -96,7 +96,7 @@ pub fn nav_item(
 	cx: &App,
 ) -> Stateful<Div> {
 	let theme = cx.theme();
-	let icon = icon.into().small().text_color(if active {
+	let icon = icon.into().size_4().text_color(if active {
 		theme.link
 	} else {
 		theme.muted_foreground
