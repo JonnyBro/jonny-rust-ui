@@ -1,7 +1,7 @@
 # jonny-rust-ui
 
-The shared look of my [gpui](https://gpui.rs) apps: color schemes, fonts and
-the interface scale. It's built on [GPUI Kit](https://gpui-kit.com) and styled
+The shared look of my [gpui](https://gpui.rs) apps: color schemes, fonts, the
+window frame and the widgets they have in common. It's built on [GPUI Kit](https://gpui-kit.com) and styled
 after [shadcn/ui](https://ui.shadcn.com).
 
 Used by:
@@ -13,8 +13,9 @@ Used by:
 
 ## Gallery
 
-To see the widgets without any app, run `cargo run --example gallery -- red`.
-The accents are `blue`, `red`, `orange` and `green`.
+To see everything without any app, run `cargo run --example gallery -- red ru`.
+The accents are `blue`, `red`, `orange` and `green`, the languages are `en`,
+`ru` and `uk`.
 
 On Linux you'll need clang, mold and the gpui libraries: fontconfig, freetype,
 wayland, xkbcommon, xcb and Vulkan headers.
@@ -34,9 +35,16 @@ wayland, xkbcommon, xcb and Vulkan headers.
    ```
 
 1. Call `theme::apply` when the window opens and when the settings change.
+1. Build the window from `shell::body`, `shell::sidebar` and
+   `shell::status_bar`. `examples/gallery.rs` is a small working window, copy
+   from there.
 
 Notes:
 
+- The window root needs `cx.theme().sidebar` as its background, the page panel
+  lies on top of it.
+- Set the language with `rust_i18n::set_locale`, the crate follows it. Keep
+  `rust-i18n` on the same major version as here.
 - The app and this crate need the same `gpui-kit` version, or the types won't
   match.
 - `Brand::name` ends up in the scheme names ("Quest Dark"), and the apps save
