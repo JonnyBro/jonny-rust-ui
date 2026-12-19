@@ -1,3 +1,4 @@
-//! Shared look for JonnyBro's gpui apps: color schemes, fonts and the UI scale.
+//! Shared look for JonnyBro's gpui apps. Start with `theme::install`.
 
+pub mod badge;
 pub mod theme;
