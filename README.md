@@ -26,7 +26,7 @@ wayland, xkbcommon, xcb and Vulkan headers.
 1. Add the dependency:
 
    ```toml
-   jonny-rust-ui = { git = "https://github.com/JonnyBro/jonny-rust-ui", tag = "v0.1.3" }
+   jonny-rust-ui = { git = "https://github.com/JonnyBro/jonny-rust-ui", tag = "v0.1.4" }
    ```
 
 1. Call `install` once, right after `gpui_kit::init`:
