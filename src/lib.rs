@@ -1,4 +1,4 @@
-//! Shared look for JonnyBro's gpui apps. Start with `theme::install`.
+//! Shared look for a family of gpui apps. Start with `theme::install`.
 
 rust_i18n::i18n!("locales", fallback = "en");
 

@@ -1,8 +1,9 @@
 # jonny-rust-ui
 
 The shared look of my [gpui](https://gpui.rs) apps: color schemes, fonts, the
-window frame and the widgets they have in common. It's built on [GPUI Kit](https://gpui-kit.com) and styled
-after [shadcn/ui](https://ui.shadcn.com).
+window frame and the widgets they have in common. It's built on
+[GPUI Kit](https://gpui-kit.com) and styled after
+[shadcn/ui](https://ui.shadcn.com).
 
 Used by:
 
