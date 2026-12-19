@@ -1,12 +1,12 @@
 use std::rc::Rc;
 
 use gpui_kit::component::button::Button;
-use gpui_kit::component::{ActiveTheme, Disableable, Selectable, Sizable, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme, Disableable, Sizable, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use rust_i18n::t;
 
-use crate::settings::{Setting, setting_group};
+use crate::settings::{Setting, segments, setting_group};
 use crate::theme::{self, Appearance, Mode, SCALE_MAX, SCALE_MIN, Scheme};
 
 type OnChange = Rc<dyn Fn(&Appearance, &mut Window, &mut App)>;
@@ -19,26 +19,20 @@ struct Languages {
 }
 
 impl Languages {
-	fn buttons(&self) -> Div {
-		let system = (None, t!("appearance.language_system").into_owned());
-		let choices = self
-			.choices
-			.iter()
-			.map(|(code, name)| (Some(*code), (*name).to_owned()));
-		let buttons =
-			std::iter::once(system)
-				.chain(choices)
-				.enumerate()
-				.map(|(ix, (code, name))| {
-					let on_change = self.on_change.clone();
-					Button::new(("language", ix))
-						.label(name)
-						.small()
-						.outline()
-						.selected(self.current == code)
-						.on_click(move |_, window, cx| on_change(code, window, cx))
-				});
-		h_flex().flex_wrap().gap_1().children(buttons)
+	fn tabs(&self) -> Div {
+		let choices = self.choices;
+		let names = choices.iter().map(|(_, name)| (*name).to_owned());
+		// The system language goes first.
+		let labels = std::iter::once(t!("appearance.language_system").into_owned()).chain(names);
+		let selected = self
+			.current
+			.and_then(|code| choices.iter().position(|(c, _)| *c == code))
+			.map_or(0, |ix| ix + 1);
+		let on_change = self.on_change.clone();
+		segments("language", labels, selected, move |ix, window, cx| {
+			let code = ix.checked_sub(1).map(|ix| choices[ix].0);
+			on_change(code, window, cx);
+		})
 	}
 }
 
@@ -93,31 +87,29 @@ impl AppearanceSettings {
 	}
 
 	fn modes(&self) -> Div {
-		let button = |id: &'static str, label: String, mode: Mode| {
-			Button::new(id)
-				.label(label)
-				.small()
-				.outline()
-				.selected(self.current.mode == mode)
-				.on_click(self.choose(move |a| a.mode = mode))
-		};
-		h_flex()
-			.gap_1()
-			.child(button(
-				"mode-system",
-				t!("appearance.system").into_owned(),
-				Mode::System,
-			))
-			.child(button(
-				"mode-dark",
-				t!("appearance.dark").into_owned(),
-				Mode::Dark,
-			))
-			.child(button(
-				"mode-light",
-				t!("appearance.light").into_owned(),
-				Mode::Light,
-			))
+		const MODES: [Mode; 3] = [Mode::System, Mode::Dark, Mode::Light];
+		let labels = MODES.map(|mode| {
+			match mode {
+				Mode::System => t!("appearance.system"),
+				Mode::Dark => t!("appearance.dark"),
+				Mode::Light => t!("appearance.light"),
+			}
+			.into_owned()
+		});
+		let selected = MODES
+			.iter()
+			.position(|mode| *mode == self.current.mode)
+			.unwrap_or(0);
+		let current = self.current.clone();
+		let on_change = self.on_change.clone();
+		segments("theme-mode", labels, selected, move |ix, window, cx| {
+			let next = Appearance {
+				mode: MODES[ix],
+				..current.clone()
+			};
+			theme::apply(&next, window, cx);
+			on_change(&next, window, cx);
+		})
 	}
 
 	fn schemes(&self, dark: bool, cx: &App) -> Div {
@@ -255,7 +247,7 @@ impl RenderOnce for AppearanceSettings {
 		let language = self
 			.languages
 			.as_ref()
-			.map(|languages| row("appearance.language", languages.buttons()));
+			.map(|languages| row("appearance.language", languages.tabs()));
 		let rows = [
 			row("appearance.scale", scale_control(cx)),
 			row("appearance.theme", self.modes()),

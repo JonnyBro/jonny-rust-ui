@@ -3,7 +3,8 @@
 use std::rc::Rc;
 
 use gpui_kit::assets::IconName;
-use gpui_kit::component::{ActiveTheme, Icon, StyledExt, h_flex, v_flex};
+use gpui_kit::component::tab::{Tab, TabBar};
+use gpui_kit::component::{ActiveTheme, Icon, Sizable, StyledExt, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use rust_i18n::t;
@@ -205,4 +206,23 @@ pub fn setting_group(
 		.gap_4()
 		.children(title.map(|title| div().font_semibold().child(title)))
 		.children(settings)
+}
+
+/// A choice out of a few options; `on_select` gets the index.
+pub fn segments(
+	id: impl Into<ElementId>,
+	labels: impl IntoIterator<Item = impl Into<SharedString>>,
+	selected: usize,
+	on_select: impl Fn(usize, &mut Window, &mut App) + 'static,
+) -> Div {
+	// A column would stretch the bar, so a row holds it.
+	h_flex().child(
+		TabBar::new(id)
+			.segmented()
+			.small()
+			.min_w_0()
+			.selected_index(selected)
+			.on_click(move |ix: &usize, window, cx| on_select(*ix, window, cx))
+			.children(labels.into_iter().map(|label| Tab::new().label(label))),
+	)
 }
