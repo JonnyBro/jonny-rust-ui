@@ -3,4 +3,5 @@
 pub mod badge;
 pub mod page;
 pub mod shell;
+pub mod table;
 pub mod theme;
