@@ -51,4 +51,5 @@ Notes:
 
 ## License
 
-GPL-3.0-or-later. The fonts in `assets/fonts` have their own OFL licenses.
+GPL-3.0-or-later. [Geist](https://github.com/vercel/geist-font) in `assets/fonts`
+is under the OFL.

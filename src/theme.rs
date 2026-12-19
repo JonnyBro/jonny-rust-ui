@@ -160,11 +160,11 @@ pub fn default_scheme(dark: bool, cx: &App) -> String {
 		.unwrap_or_default()
 }
 
-const UI_FONT: &str = "Inter";
+const UI_FONT: &str = "Geist";
 
-/// Fira Code is bundled; the rest only matter if loading it failed.
+/// Geist Mono is bundled; the rest only matter if loading it failed.
 const MONO_FONTS: &[&str] = &[
-	"Fira Code",
+	"Geist Mono",
 	"JetBrains Mono",
 	"DejaVu Sans Mono",
 	"Cascadia Mono",
@@ -172,14 +172,14 @@ const MONO_FONTS: &[&str] = &[
 ];
 
 const FONTS_BUNDLED: [&[u8]; 8] = [
-	include_bytes!("../assets/fonts/Inter-Regular.ttf"),
-	include_bytes!("../assets/fonts/Inter-Medium.ttf"),
-	include_bytes!("../assets/fonts/Inter-SemiBold.ttf"),
-	include_bytes!("../assets/fonts/Inter-Bold.ttf"),
-	include_bytes!("../assets/fonts/FiraCode-Regular.ttf"),
-	include_bytes!("../assets/fonts/FiraCode-Medium.ttf"),
-	include_bytes!("../assets/fonts/FiraCode-SemiBold.ttf"),
-	include_bytes!("../assets/fonts/FiraCode-Bold.ttf"),
+	include_bytes!("../assets/fonts/Geist-Regular.ttf"),
+	include_bytes!("../assets/fonts/Geist-Medium.ttf"),
+	include_bytes!("../assets/fonts/Geist-SemiBold.ttf"),
+	include_bytes!("../assets/fonts/Geist-Bold.ttf"),
+	include_bytes!("../assets/fonts/GeistMono-Regular.ttf"),
+	include_bytes!("../assets/fonts/GeistMono-Medium.ttf"),
+	include_bytes!("../assets/fonts/GeistMono-SemiBold.ttf"),
+	include_bytes!("../assets/fonts/GeistMono-Bold.ttf"),
 ];
 
 /// Call once, after `gpui_kit::init`.
