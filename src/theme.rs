@@ -209,14 +209,14 @@ pub enum Mode {
 }
 
 /// The user's choice. An empty or unknown scheme name means the app's own one.
-#[derive(Clone, Copy, Default)]
-pub struct Appearance<'a> {
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct Appearance {
 	pub mode: Mode,
-	pub dark_scheme: &'a str,
-	pub light_scheme: &'a str,
+	pub dark_scheme: String,
+	pub light_scheme: String,
 }
 
-pub fn apply(appearance: Appearance, window: &mut Window, cx: &mut App) {
+pub fn apply(appearance: &Appearance, window: &mut Window, cx: &mut App) {
 	let pick = |name: &str, dark: bool| {
 		let themes = ThemeRegistry::global(cx).themes();
 		let own = default_scheme(dark, cx);
@@ -225,8 +225,8 @@ pub fn apply(appearance: Appearance, window: &mut Window, cx: &mut App) {
 			.or_else(|| themes.get(own.as_str()))
 			.cloned()
 	};
-	let dark = pick(appearance.dark_scheme, true);
-	let light = pick(appearance.light_scheme, false);
+	let dark = pick(&appearance.dark_scheme, true);
+	let light = pick(&appearance.light_scheme, false);
 	let theme = Theme::global_mut(cx);
 	if let Some(dark) = dark {
 		theme.dark_theme = dark;

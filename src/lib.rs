@@ -1,5 +1,8 @@
 //! Shared look for JonnyBro's gpui apps. Start with `theme::install`.
 
+rust_i18n::i18n!("locales", fallback = "en");
+
+pub mod appearance;
 pub mod badge;
 pub mod page;
 pub mod shell;

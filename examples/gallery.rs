@@ -1,76 +1,220 @@
-//! A window with the common widgets, to check the look without any app.
+//! A window with everything in this crate, to check the look without any app.
 //!
-//! `cargo run --example gallery -- red` (blue, red, orange or green)
+//! `cargo run --example gallery -- red ru`: the accent (blue, red, orange or
+//! green), then the language (en, ru or uk).
 
+use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::tab::{Tab, TabBar};
-use gpui_kit::component::tag::Tag;
-use gpui_kit::component::{ActiveTheme, Disableable, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme, Disableable, Icon, Sizable, StyledExt, h_flex, v_flex};
+use gpui_kit::prelude::*;
 use gpui_kit::*;
-use jonny_rust_ui::theme::{self, Accent, Appearance, Brand, Mode, Mono};
+use jonny_rust_ui::appearance::AppearanceSettings;
+use jonny_rust_ui::badge::{Badge, Tone, dot};
+use jonny_rust_ui::page::{PageHeader, toolbar};
+use jonny_rust_ui::shell::{body, nav_group, nav_item, sidebar, status_bar, status_item, switcher};
+use jonny_rust_ui::table::{table_frame, table_head, table_row};
+use jonny_rust_ui::theme::{self, Accent, Appearance, Brand, Mono};
+
+#[derive(Clone, Copy, PartialEq)]
+enum Page {
+	Table,
+	Controls,
+	Settings,
+}
 
 struct Gallery {
+	page: Page,
+	appearance: Appearance,
 	input: Entity<InputState>,
 	tab: usize,
+	selected: usize,
 	checked: bool,
 	on: bool,
 }
 
-impl Gallery {
-	fn schemes(&self, dark: bool, cx: &App) -> Div {
-		let buttons = theme::schemes(cx).iter().filter(|s| s.dark == dark);
-		h_flex().flex_wrap().gap_2().children(buttons.map(|scheme| {
-			let name = scheme.name.clone();
-			Button::new(SharedString::from(name.clone()))
-				.label(name.clone())
-				.outline()
-				.on_click(move |_, window, cx| {
-					let mode = if dark { Mode::Dark } else { Mode::Light };
-					let appearance = Appearance {
-						mode,
-						dark_scheme: &name,
-						light_scheme: &name,
-					};
-					theme::apply(appearance, window, cx);
-				})
-		}))
-	}
-}
+const ROWS: [(&str, &str, &str, Tone, &str); 6] = [
+	(
+		"Beat Drop",
+		"com.rhythm.beatdrop",
+		"5.2 GB",
+		Tone::Accent,
+		"v3302",
+	),
+	(
+		"Cloud Notes",
+		"com.notes.cloud",
+		"2.6 GB",
+		Tone::Muted,
+		"latest",
+	),
+	(
+		"Desk Board",
+		"com.office.deskboard",
+		"248 MB",
+		Tone::Success,
+		"done",
+	),
+	(
+		"Galaxy Tour",
+		"com.space.galaxytour",
+		"40 MB",
+		Tone::Warning,
+		"1 warning",
+	),
+	(
+		"Mini Golf",
+		"com.golf.minipark",
+		"23 MB",
+		Tone::Danger,
+		"failed",
+	),
+	(
+		"Puzzle Cube",
+		"com.puzzle.cube",
+		"12 MB",
+		Tone::Neutral,
+		"running",
+	),
+];
 
-impl Render for Gallery {
-	fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-		let scale = theme::scale(cx);
-		let step = |id: &'static str, label: &'static str, by: f32| {
-			Button::new(id)
-				.label(label)
-				.outline()
-				.on_click(move |_, _, cx| theme::set_scale(theme::scale(cx) + by, cx))
+impl Gallery {
+	fn nav(
+		&self,
+		id: &'static str,
+		icon: IconName,
+		label: &'static str,
+		page: Page,
+		cx: &mut Context<Self>,
+	) -> Stateful<Div> {
+		nav_item(id, Icon::new(icon), label, self.page == page, cx).on_click(cx.listener(
+			move |this, _, _, cx| {
+				this.page = page;
+				cx.notify();
+			},
+		))
+	}
+
+	fn sidebar(&self, cx: &mut Context<Self>) -> Div {
+		let icon = div()
+			.size_8()
+			.flex_shrink_0()
+			.rounded(cx.theme().radius)
+			.bg(cx.theme().primary);
+		let count = div()
+			.text_sm()
+			.text_color(cx.theme().muted_foreground)
+			.child(ROWS.len().to_string());
+		let items = [
+			self.nav("table", IconName::Copy, "Table", Page::Table, cx)
+				.child(count)
+				.into_any_element(),
+			self.nav(
+				"controls",
+				IconName::SquareTerminal,
+				"Controls",
+				Page::Controls,
+				cx,
+			)
+			.into_any_element(),
+		];
+		let settings = self.nav(
+			"settings",
+			IconName::Settings,
+			"Settings",
+			Page::Settings,
+			cx,
+		);
+		sidebar(
+			switcher(icon, "Gallery", "jonny-rust-ui", true, cx),
+			[nav_group("Main", items, cx)],
+			settings,
+			cx,
+		)
+	}
+
+	fn table(&self, cx: &mut Context<Self>) -> Div {
+		let muted = cx.theme().muted_foreground;
+		let cells = |name: AnyElement, package: AnyElement, size: AnyElement, state: AnyElement| {
+			[
+				div().flex_1().min_w_0().truncate().child(name),
+				div().w(rems(14.)).truncate().child(package),
+				div().w(rems(5.)).text_right().child(size),
+				div().w(rems(7.)).child(state),
+			]
 		};
-		let panel = v_flex()
-			.size_full()
-			.gap_4()
-			.p_5()
-			.rounded(cx.theme().radius_lg)
-			.border_1()
-			.border_color(cx.theme().border)
-			.bg(cx.theme().background)
-			.child(
-				TabBar::new("tabs")
-					.segmented()
-					.selected_index(self.tab)
-					.on_click(cx.listener(|this, ix: &usize, _, cx| {
-						this.tab = *ix;
+		let head = table_head(cx).children(cells(
+			"Name".into_any_element(),
+			"Package".into_any_element(),
+			"Size".into_any_element(),
+			"State".into_any_element(),
+		));
+		let rows = ROWS
+			.iter()
+			.enumerate()
+			.map(|(ix, (name, package, size, tone, state))| {
+				let badge = Badge::new(*tone, *state);
+				let badge = match tone {
+					Tone::Muted => badge.hollow(),
+					_ => badge,
+				};
+				table_row(("row", ix), rems(2.75), self.selected == ix, cx)
+					.on_click(cx.listener(move |this, _, _, cx| {
+						this.selected = ix;
 						cx.notify();
 					}))
-					.children(["Apps", "Device", "Tools"].map(|label| Tab::new().label(label))),
+					.children(cells(
+						div().font_medium().child(*name).into_any_element(),
+						div()
+							.mono(cx)
+							.text_sm()
+							.text_color(muted)
+							.child(*package)
+							.into_any_element(),
+						size.into_any_element(),
+						badge.into_any_element(),
+					))
+			})
+			.collect::<Vec<_>>();
+		v_flex()
+			.size_full()
+			.child(
+				PageHeader::new("Table")
+					.count(ROWS.len())
+					.subtitle("Android 14 / Horizon OS v210")
+					.refresh("Refresh", |_, _, _| {}),
 			)
 			.child(
-				h_flex()
-					.flex_wrap()
-					.gap_2()
+				toolbar()
+					.child(div().w(rems(16.)).child(Input::new(&self.input)))
+					.child(div().flex_1())
+					.child(Button::new("folder").outline().label("Install folder..."))
+					.child(Button::new("apk").primary().label("Install APK...")),
+			)
+			.child(table_frame(cx).child(head).children(rows))
+	}
+
+	fn controls(&self, cx: &mut Context<Self>) -> Div {
+		v_flex()
+			.size_full()
+			.child(PageHeader::new("Controls"))
+			.child(
+				toolbar().child(
+					TabBar::new("tabs")
+						.segmented()
+						.selected_index(self.tab)
+						.on_click(cx.listener(|this, ix: &usize, _, cx| {
+							this.tab = *ix;
+							cx.notify();
+						}))
+						.children(["Apps", "Device", "Tools"].map(|label| Tab::new().label(label))),
+				),
+			)
+			.child(
+				toolbar()
 					.child(Button::new("primary").primary().label("Primary"))
 					.child(Button::new("success").success().label("Play"))
 					.child(Button::new("danger").danger().label("Delete"))
@@ -83,9 +227,8 @@ impl Render for Gallery {
 							.label("Disabled"),
 					),
 			)
-			.child(div().w(px(280.)).child(Input::new(&self.input)))
 			.child(
-				h_flex()
+				toolbar()
 					.gap_4()
 					.child(
 						Checkbox::new("check")
@@ -104,32 +247,65 @@ impl Render for Gallery {
 								this.on = *on;
 								cx.notify();
 							})),
-					)
-					.child(Tag::success().child("done"))
-					.child(Tag::danger().child("failed"))
-					.child(Tag::primary().outline().child("update")),
+					),
 			)
-			.child(
-				div()
-					.text_color(cx.theme().muted_foreground)
-					.mono(cx)
-					.child("com.example.app /mnt/hdd/.../common"),
-			)
-			.child(self.schemes(true, cx))
-			.child(self.schemes(false, cx))
-			.child(
-				h_flex()
-					.gap_2()
-					.child(step("smaller", "-", -0.1))
-					.child(format!("{:.0}%", scale * 100.))
-					.child(step("bigger", "+", 0.1)),
-			);
-		div()
+	}
+
+	fn settings(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+		let gallery = cx.entity().downgrade();
+		let settings = AppearanceSettings::new(self.appearance.clone(), move |next, _, cx| {
+			let _ = gallery.update(cx, |this, cx| {
+				this.appearance = next.clone();
+				cx.notify();
+			});
+		});
+		v_flex()
+			.id("settings-page")
 			.size_full()
-			.p_2()
+			.overflow_y_scroll()
+			.child(PageHeader::new("Settings"))
+			.child(div().px_5().pb_5().child(settings))
+	}
+}
+
+impl Render for Gallery {
+	fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+		let page = match self.page {
+			Page::Table => self.table(cx).into_any_element(),
+			Page::Controls => self.controls(cx).into_any_element(),
+			Page::Settings => self.settings(cx).into_any_element(),
+		};
+		let sidebar = self.sidebar(cx);
+		let online = h_flex()
+			.gap_1p5()
+			.child(dot(Tone::Success, cx))
+			.child("Quest 3S");
+		v_flex()
+			.size_full()
 			.bg(cx.theme().sidebar)
 			.text_color(cx.theme().foreground)
-			.child(panel)
+			.child(body(sidebar, page, cx))
+			.child(
+				status_bar(cx)
+					.child(online)
+					.child(status_item(
+						Some(Icon::new(IconName::HardDrive)),
+						"91.6 of 105.5 GB free",
+					))
+					.child(div().flex_1())
+					.child(
+						Button::new("logs")
+							.ghost()
+							.xsmall()
+							.icon(Icon::new(IconName::FileText))
+							.label("Logs"),
+					)
+					.child(
+						div()
+							.text_color(cx.theme().muted_foreground)
+							.child(concat!("v", env!("CARGO_PKG_VERSION"))),
+					),
+			)
 	}
 }
 
@@ -140,6 +316,9 @@ fn main() {
 		Some("green") => Accent::GREEN,
 		_ => Accent::BLUE,
 	};
+	if let Some(locale) = std::env::args().nth(2) {
+		rust_i18n::set_locale(&locale);
+	}
 	gpui_kit::application()
 		.with_assets(gpui_kit::assets::Assets)
 		.run(move |cx: &mut App| {
@@ -149,17 +328,21 @@ fn main() {
 			let options = WindowOptions {
 				window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
 					None,
-					size(px(900.), px(680.)),
+					size(px(1100.), px(720.)),
 					cx,
 				))),
 				..Default::default()
 			};
 			gpui_kit::open_window(options, cx, |window, cx| {
-				theme::apply(Appearance::default(), window, cx);
+				let appearance = Appearance::default();
+				theme::apply(&appearance, window, cx);
 				let input = cx.new(|cx| InputState::new(window, cx).placeholder("Filter"));
 				cx.new(|_| Gallery {
+					page: Page::Table,
+					appearance,
 					input,
 					tab: 0,
+					selected: 1,
 					checked: true,
 					on: true,
 				})

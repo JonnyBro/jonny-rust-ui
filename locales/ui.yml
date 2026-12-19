@@ -1,0 +1,37 @@
+_version: 2
+appearance.theme:
+  en: "Theme"
+  ru: "Тема"
+  uk: "Тема"
+appearance.system:
+  en: "System"
+  ru: "Системная"
+  uk: "Системна"
+appearance.dark:
+  en: "Dark"
+  ru: "Темная"
+  uk: "Темна"
+appearance.light:
+  en: "Light"
+  ru: "Светлая"
+  uk: "Світла"
+appearance.dark_scheme:
+  en: "Dark scheme"
+  ru: "Темная схема"
+  uk: "Темна схема"
+appearance.light_scheme:
+  en: "Light scheme"
+  ru: "Светлая схема"
+  uk: "Світла схема"
+appearance.default:
+  en: "Default"
+  ru: "Стандартная"
+  uk: "Стандартна"
+appearance.scale:
+  en: "Interface scale"
+  ru: "Масштаб интерфейса"
+  uk: "Масштаб інтерфейсу"
+appearance.reset:
+  en: "Reset"
+  ru: "Сбросить"
+  uk: "Скинути"
