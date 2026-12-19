@@ -22,12 +22,13 @@ pub fn body(sidebar: impl IntoElement, page: impl IntoElement, cx: &App) -> Div 
 		.items_stretch()
 		.child(sidebar)
 		.child(
-			div()
-				.flex_1()
-				.min_w_0()
-				.pt_2()
-				.pr_2()
-				.child(panel(cx).size_full().child(page)),
+			div().flex_1().min_w_0().pt_2().pr_2().child(
+				div()
+					.relative()
+					.size_full()
+					.child(panel(cx).size_full().child(page))
+					.child(corners(cx.theme().radius_lg, cx.theme().sidebar)),
+			),
 		)
 }
 
@@ -48,6 +49,31 @@ pub fn panel(cx: &App) -> Div {
 		.border_color(theme.border)
 		.bg(theme.background)
 		.overflow_hidden()
+}
+
+/// gpui clips to a rectangle, so content would poke out of rounded corners. This
+/// ring in the color around the surface covers them; put it over the surface.
+pub(crate) fn corners(radius: Pixels, ground: Hsla) -> Div {
+	// Just past what a square corner sticks out: radius * (sqrt(2) - 1).
+	let width = radius * 0.5;
+	div()
+		.absolute()
+		.inset(-width)
+		.rounded(radius + width)
+		.border(width)
+		.border_color(ground)
+}
+
+/// Lights up the window while files are dragged over it. The last child of the
+/// root, which must be `relative`; the root also handles the drop.
+pub fn drop_highlight(cx: &App) -> Div {
+	let color = cx.theme().primary;
+	div()
+		.absolute()
+		.inset_0()
+		.drag_over::<ExternalPaths>(move |style, _, _, _| {
+			style.bg(color.opacity(0.08)).border_2().border_color(color)
+		})
 }
 
 /// `header` is usually a `switcher`, `footer` the settings item.
