@@ -91,8 +91,6 @@
         "button.success.active.background": "#14532d",
         "button.success.foreground": "#ffffff",
         "table.head.background": "#171717",
-        "button.danger.background": "#dc2626",
-        "button.danger.foreground": "#ffffff",
         "switch.thumb.background": "#ffffff"
       },
       "highlight": {
@@ -299,7 +297,11 @@
         "description_list.label.background": "#0a0a0a",
         "description_list.label.foreground": "#8a8a8a",
         "accordion.background": "#000000",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#4caf50",
+        "button.success.hover.background": "#449e48",
+        "button.success.active.background": "#3d8c40",
+        "button.success.foreground": "#000000"
       },
       "highlight": {
         "editor.foreground": "#e6e6e6",
@@ -505,7 +507,11 @@
         "description_list.label.background": "#161b22",
         "description_list.label.foreground": "#8d96a0",
         "accordion.background": "#0d1117",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#3fb950",
+        "button.success.hover.background": "#39a648",
+        "button.success.active.background": "#329440",
+        "button.success.foreground": "#0d1117"
       },
       "highlight": {
         "editor.foreground": "#e6edf3",
@@ -711,7 +717,11 @@
         "description_list.label.background": "#21252b",
         "description_list.label.foreground": "#7f848e",
         "accordion.background": "#282c34",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#98c379",
+        "button.success.hover.background": "#89b06d",
+        "button.success.active.background": "#7a9c61",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#abb2bf",
@@ -917,7 +927,11 @@
         "description_list.label.background": "#21222c",
         "description_list.label.foreground": "#8b93b8",
         "accordion.background": "#282a36",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#50fa7b",
+        "button.success.hover.background": "#48e16f",
+        "button.success.active.background": "#40c862",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#f8f8f2",
@@ -1123,7 +1137,11 @@
         "description_list.label.background": "#3b4252",
         "description_list.label.foreground": "#9aa3b5",
         "accordion.background": "#2e3440",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#a3be8c",
+        "button.success.hover.background": "#93ab7e",
+        "button.success.active.background": "#829870",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#eceff4",
@@ -1329,7 +1347,11 @@
         "description_list.label.background": "#181825",
         "description_list.label.foreground": "#a6adc8",
         "accordion.background": "#1e1e2e",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#a6e3a1",
+        "button.success.hover.background": "#95cc91",
+        "button.success.active.background": "#85b681",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#cdd6f4",
@@ -1535,7 +1557,11 @@
         "description_list.label.background": "#1d2021",
         "description_list.label.foreground": "#a89984",
         "accordion.background": "#282828",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#b8bb26",
+        "button.success.hover.background": "#a6a822",
+        "button.success.active.background": "#93961e",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#ebdbb2",
@@ -1741,7 +1767,11 @@
         "description_list.label.background": "#16161e",
         "description_list.label.foreground": "#737aa2",
         "accordion.background": "#1a1b26",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#9ece6a",
+        "button.success.hover.background": "#8eb95f",
+        "button.success.active.background": "#7ea555",
+        "button.success.foreground": "#1a1b26"
       },
       "highlight": {
         "editor.foreground": "#c0caf5",
@@ -1947,7 +1977,11 @@
         "description_list.label.background": "#073642",
         "description_list.label.foreground": "#657b83",
         "accordion.background": "#002b36",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#859900",
+        "button.success.hover.background": "#788a00",
+        "button.success.active.background": "#6a7a00",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#93a1a1",
@@ -2364,7 +2398,11 @@
         "description_list.label.background": "#f6f8fa",
         "description_list.label.foreground": "#656d76",
         "accordion.background": "#ffffff",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#1a7f37",
+        "button.success.hover.background": "#177232",
+        "button.success.active.background": "#15662c",
+        "button.success.foreground": "#ffffff"
       },
       "highlight": {
         "editor.foreground": "#1f2328",
@@ -2570,7 +2608,11 @@
         "description_list.label.background": "#f0f0f1",
         "description_list.label.foreground": "#696c77",
         "accordion.background": "#fafafa",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#50a14f",
+        "button.success.hover.background": "#489147",
+        "button.success.active.background": "#40813f",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#383a42",
@@ -2776,7 +2818,11 @@
         "description_list.label.background": "#e6e9ef",
         "description_list.label.foreground": "#6c6f85",
         "accordion.background": "#eff1f5",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#40a02b",
+        "button.success.hover.background": "#3a9027",
+        "button.success.active.background": "#338022",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#4c4f69",
@@ -2982,7 +3028,11 @@
         "description_list.label.background": "#f2e5bc",
         "description_list.label.foreground": "#7c6f64",
         "accordion.background": "#fbf1c7",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#79740e",
+        "button.success.hover.background": "#6d680d",
+        "button.success.active.background": "#615d0b",
+        "button.success.foreground": "#ffffff"
       },
       "highlight": {
         "editor.foreground": "#3c3836",
@@ -3188,7 +3238,11 @@
         "description_list.label.background": "#eee8d5",
         "description_list.label.foreground": "#839496",
         "accordion.background": "#fdf6e3",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#859900",
+        "button.success.hover.background": "#788a00",
+        "button.success.active.background": "#6a7a00",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#586e75",
@@ -3394,7 +3448,11 @@
         "description_list.label.background": "#fffaf3",
         "description_list.label.foreground": "#797593",
         "accordion.background": "#faf4ed",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#56949f",
+        "button.success.hover.background": "#4d858f",
+        "button.success.active.background": "#45767f",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#575279",
@@ -3600,7 +3658,11 @@
         "description_list.label.background": "#f3f4f5",
         "description_list.label.foreground": "#8a9199",
         "accordion.background": "#fcfcfc",
-        "switch.thumb.background": "#ffffff"
+        "switch.thumb.background": "#ffffff",
+        "button.success.background": "#86b300",
+        "button.success.hover.background": "#79a100",
+        "button.success.active.background": "#6b8f00",
+        "button.success.foreground": "#1e1f22"
       },
       "highlight": {
         "editor.foreground": "#5c6166",
