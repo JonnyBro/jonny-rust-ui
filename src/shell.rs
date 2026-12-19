@@ -110,7 +110,8 @@ pub fn nav_item(
 		.gap_2p5()
 		.rounded(theme.radius)
 		.cursor_pointer()
-		.when(active, |item| item.bg(theme.sidebar_accent).font_medium())
+		// No bolder text here: it's wider, so the label would jump on a click.
+		.when(active, |item| item.bg(theme.sidebar_accent))
 		.hover(|item| item.bg(theme.sidebar_accent))
 		.child(icon)
 		.child(div().flex_1().min_w_0().truncate().child(label.into()))
