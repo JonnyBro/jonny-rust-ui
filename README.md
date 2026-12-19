@@ -39,6 +39,8 @@ wayland, xkbcommon, xcb and Vulkan headers.
 1. Build the window from `shell::body`, `shell::sidebar` and
    `shell::status_bar`. `examples/gallery.rs` is a small working window, copy
    from there.
+1. Build the settings from `settings::SettingsPage`. `Section::look` comes first
+   and `Section::app` last.
 
 Notes:
 
