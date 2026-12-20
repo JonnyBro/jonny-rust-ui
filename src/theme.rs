@@ -332,4 +332,14 @@ mod tests {
 			}
 		}
 	}
+
+	/// A disabled segmented tab is painted with the plain bar's color.
+	#[test]
+	fn tab_bars_share_a_color() {
+		let set: ThemeSet = serde_json::from_str(&BRAND.themes()).expect("themes.json parses");
+		for theme in &set.themes {
+			let colors = &theme.colors;
+			assert_eq!(colors.tab_bar, colors.tab_bar_segmented, "{}", theme.name);
+		}
+	}
 }

@@ -270,7 +270,8 @@ impl Gallery {
 							this.tab = *ix;
 							cx.notify();
 						}))
-						.children(["Apps", "Device", "Tools"].map(|label| Tab::new().label(label))),
+						.children(["Apps", "Device", "Tools"].map(|label| Tab::new().label(label)))
+						.child(Tab::new().label("Disabled").disabled(true).opacity(0.5)),
 				),
 			)
 			.child(
