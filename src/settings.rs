@@ -26,7 +26,7 @@ impl Section {
 		}
 	}
 
-	/// "Appearance and language", with `AppearanceSettings` inside.
+	/// "Look and language", with `AppearanceSettings` inside.
 	pub fn look() -> Self {
 		Self::new(
 			Icon::new(IconName::Palette),
@@ -107,7 +107,7 @@ impl RenderOnce for SettingsPage {
 					.items_stretch()
 					.child(
 						v_flex()
-							.w(rems(13.))
+							.w(rems(14.))
 							.flex_shrink_0()
 							.px_2p5()
 							.gap_0p5()
