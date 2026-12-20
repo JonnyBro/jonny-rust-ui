@@ -26,7 +26,7 @@ wayland, xkbcommon, xcb and Vulkan headers.
 1. Add the dependency:
 
    ```toml
-   jonny-rust-ui = { git = "https://github.com/JonnyBro/jonny-rust-ui", tag = "v0.1.4" }
+   jonny-rust-ui = { git = "https://github.com/JonnyBro/jonny-rust-ui", tag = "v0.1.5" }
    ```
 
 1. Call `install` once, right after `gpui_kit::init`:
@@ -50,6 +50,9 @@ Notes:
   the root itself stays hidden under the page.
 - Set the language with `rust_i18n::set_locale`, the crate follows it. Keep
   `rust-i18n` on the same major version as here.
+- Disabled tabs look the same as the rest, add `.opacity(0.5)` to them.
+- `IconName::Delete` is a backspace key. For a trash can add `Trash` to your
+  `icon_assets!`.
 - The app and this crate need the same `gpui-kit` version, or the types won't
   match.
 - `Brand::name` ends up in the scheme names ("Quest Dark"), and the apps save
