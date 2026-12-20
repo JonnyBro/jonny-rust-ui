@@ -9,6 +9,7 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::tab::{Tab, TabBar};
+use gpui_kit::component::table::{Column, TableDelegate, TableState};
 use gpui_kit::component::{ActiveTheme, Disableable, Icon, Sizable, StyledExt, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -17,15 +18,16 @@ use jonny_rust_ui::badge::{Badge, Tone, dot};
 use jonny_rust_ui::page::{PageHeader, toolbar};
 use jonny_rust_ui::settings::{Section, Setting, SettingsPage, setting_group};
 use jonny_rust_ui::shell::{
-	body, drop_highlight, nav_group, nav_group_with, nav_item, sidebar, status_bar, status_item,
-	switcher,
+	body, drop_highlight, nav_group, nav_group_with, nav_item, pane, sidebar, sidebar_width,
+	status_bar, status_item, switcher,
 };
-use jonny_rust_ui::table::{framed_table, table_head, table_row};
+use jonny_rust_ui::table::{framed_data_table, framed_table, table_head, table_row};
 use jonny_rust_ui::theme::{self, Accent, Appearance, Brand, Mono};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Page {
 	Table,
+	Panes,
 	Controls,
 	Settings,
 }
@@ -36,6 +38,7 @@ struct Gallery {
 	language: Option<&'static str>,
 	appearance: Appearance,
 	input: Entity<InputState>,
+	files: Entity<TableState<Files>>,
 	tab: usize,
 	selected: usize,
 	folded: bool,
@@ -93,6 +96,39 @@ const ROWS: [(&str, &str, &str, Tone, &str); 6] = [
 	),
 ];
 
+/// Enough rows and columns to scroll both ways.
+struct Files;
+
+impl TableDelegate for Files {
+	fn columns_count(&self, _: &App) -> usize {
+		4
+	}
+
+	fn rows_count(&self, _: &App) -> usize {
+		50
+	}
+
+	fn column(&self, ix: usize, _: &App) -> Column {
+		let name = ["Name", "Size", "Changed", "Path"][ix];
+		Column::new(name, name).width(px(160.))
+	}
+
+	fn render_td(
+		&mut self,
+		row: usize,
+		column: usize,
+		_: &mut Window,
+		_: &mut Context<TableState<Self>>,
+	) -> impl IntoElement {
+		match column {
+			0 => format!("file_{row}.package"),
+			1 => format!("{} KB", row * 37 + 5),
+			2 => "2026-12-20".to_owned(),
+			_ => format!("Mods/Build/file_{row}.package"),
+		}
+	}
+}
+
 impl Gallery {
 	fn nav(
 		&self,
@@ -123,6 +159,8 @@ impl Gallery {
 		let items = [
 			self.nav("table", IconName::Copy, "Table", Page::Table, cx)
 				.child(count)
+				.into_any_element(),
+			self.nav("panes", IconName::PanelLeft, "Panes", Page::Panes, cx)
 				.into_any_element(),
 			self.nav(
 				"controls",
@@ -255,6 +293,26 @@ impl Gallery {
 					.child(Button::new("apk").primary().label("Install APK...")),
 			)
 			.child(framed_table(head, body, ROWS.len(), ROW_HEIGHT, cx))
+	}
+
+	/// Without `body`: the panes lie on the window background themselves.
+	fn panes(&self, sidebar: Div, cx: &App) -> Div {
+		let list = v_flex()
+			.size_full()
+			.child(PageHeader::new("Data table"))
+			.child(framed_data_table(&self.files, 34., cx));
+		let side = v_flex().size_full().child(PageHeader::new("Details"));
+		h_flex()
+			.flex_1()
+			.min_h_0()
+			.w_full()
+			.items_stretch()
+			.gap_2()
+			.pt_2()
+			.pr_2()
+			.child(sidebar)
+			.child(div().flex_1().min_w_0().child(pane(list, cx)))
+			.child(div().w(sidebar_width(cx)).child(pane(side, cx)))
 	}
 
 	fn controls(&self, cx: &mut Context<Self>) -> Div {
@@ -394,12 +452,13 @@ impl Gallery {
 
 impl Render for Gallery {
 	fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-		let page = match self.page {
-			Page::Table => self.table(cx).into_any_element(),
-			Page::Controls => self.controls(cx).into_any_element(),
-			Page::Settings => self.settings(cx).into_any_element(),
-		};
 		let sidebar = self.sidebar(cx);
+		let main = match self.page {
+			Page::Table => body(sidebar, self.table(cx), cx),
+			Page::Panes => self.panes(sidebar, cx),
+			Page::Controls => body(sidebar, self.controls(cx), cx),
+			Page::Settings => body(sidebar, self.settings(cx), cx),
+		};
 		let online = h_flex()
 			.gap_1p5()
 			.child(dot(Tone::Success, cx))
@@ -409,7 +468,7 @@ impl Render for Gallery {
 			.size_full()
 			.bg(cx.theme().sidebar)
 			.text_color(cx.theme().foreground)
-			.child(body(sidebar, page, cx))
+			.child(main)
 			.child(
 				status_bar(cx)
 					.child(online)
@@ -469,12 +528,14 @@ fn main() {
 				let appearance = Appearance::default();
 				theme::apply(&appearance, window, cx);
 				let input = cx.new(|cx| InputState::new(window, cx).placeholder("Filter"));
+				let files = cx.new(|cx| TableState::new(Files, window, cx));
 				cx.new(|_| Gallery {
 					page: Page::Table,
 					section: 0,
 					language,
 					appearance,
 					input,
+					files,
 					tab: 0,
 					selected: 1,
 					folded: false,

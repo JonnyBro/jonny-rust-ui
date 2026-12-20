@@ -21,15 +21,18 @@ pub fn body(sidebar: impl IntoElement, page: impl IntoElement, cx: &App) -> Div 
 		.w_full()
 		.items_stretch()
 		.child(sidebar)
-		.child(
-			div().flex_1().min_w_0().pt_2().pr_2().child(
-				div()
-					.relative()
-					.size_full()
-					.child(panel(cx).size_full().child(page))
-					.child(corners(cx.theme().radius_lg, cx.theme().sidebar)),
-			),
-		)
+		.child(div().flex_1().min_w_0().pt_2().pr_2().child(pane(page, cx)))
+}
+
+/// The rounded panel `body` puts the page in, for windows built another way. It
+/// fills its parent; the window background has to be around it.
+pub fn pane(content: impl IntoElement, cx: &App) -> Div {
+	let theme = cx.theme();
+	div()
+		.relative()
+		.size_full()
+		.child(panel(cx).size_full().child(content))
+		.child(corners(theme.radius_lg, theme.sidebar))
 }
 
 /// The width `body` leaves for the page. gpui knows sizes only after layout, so

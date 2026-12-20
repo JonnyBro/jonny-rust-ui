@@ -1,10 +1,12 @@
-//! The look of hand-made tables. `DataTable` gets the same border from the theme.
+//! The look of tables: hand-made ones and `DataTable`.
 
-use gpui_kit::component::{ActiveTheme, StyledExt, h_flex, v_flex};
+use gpui_kit::component::table::{DataTable, TableDelegate, TableState};
+use gpui_kit::component::{ActiveTheme, Sizable, Size, StyledExt, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::shell::{corners, page_width};
+use crate::theme::scale;
 
 const HEAD_REMS: f32 = 2.25;
 
@@ -28,6 +30,30 @@ pub fn framed_table(
 		.mb_4()
 		.h(head_height + row_height.into() * rows as f32 + borders)
 		.child(table_frame(cx).m_0().size_full().child(head).child(body))
+		.child(corners(theme.radius, theme.background))
+}
+
+/// A `DataTable` in the same frame. Fills the rest of the column it's in.
+/// `row_height` is for the 100% scale.
+pub fn framed_data_table<D: TableDelegate>(
+	state: &Entity<TableState<D>>,
+	row_height: f32,
+	cx: &App,
+) -> Div {
+	let theme = cx.theme();
+	let table = DataTable::new(state)
+		.bordered(false)
+		.with_size(Size::Size(px(row_height * scale(cx))))
+		.header_row_height(theme.font_size * HEAD_REMS);
+	v_flex()
+		.relative()
+		.flex_1()
+		.min_w_0()
+		.min_h_0()
+		.mx_5()
+		.mb_4()
+		.text_sm()
+		.child(table_frame(cx).m_0().flex_1().child(table))
 		.child(corners(theme.radius, theme.background))
 }
 
