@@ -10,7 +10,7 @@ Written in Rust on top of [GPUI Kit](https://gpui-kit.com).
 Used by:
 
 - [Quest Sideloader](https://github.com/JonnyBro/quest-sideloader-rust) starting from v3.0.0
-- [OnlineFix Launcher](https://github.com/JonnyBro/online-fix-launcher) starting frmo v2.0.0
+- [OnlineFix Launcher](https://github.com/JonnyBro/online-fix-launcher) starting from v2.0.0
 - [Prybar](https://github.com/JonnyBro/prybar) starting from v3.0.0
 - [The Sims 4 Mod Manager](https://github.com/JonnyBro/sims4-mod-manager) starting from v1.0.0
 
