@@ -1,6 +1,6 @@
 # jonny-rust-ui
 
-The shared look of my [gpui](https://gpui.rs) apps: color schemes, fonts, the
+The shared look for my [gpui](https://gpui.rs) apps: color schemes, fonts, the
 window frame and the widgets they have in common. Styled after
 [shadcn/ui](https://ui.shadcn.com). Available in English, Russian and
 Ukrainian.
@@ -9,10 +9,10 @@ Written in Rust on top of [GPUI Kit](https://gpui-kit.com).
 
 Used by:
 
-- [Quest Sideloader](https://github.com/JonnyBro/quest-sideloader-rust)
-- [OnlineFix Launcher](https://github.com/JonnyBro/online-fix-launcher)
-- [Prybar](https://github.com/JonnyBro/prybar)
-- [The Sims 4 Mod Manager](https://github.com/JonnyBro/sims4-mod-manager)
+- [Quest Sideloader](https://github.com/JonnyBro/quest-sideloader-rust) starting from v3.0.0
+- [OnlineFix Launcher](https://github.com/JonnyBro/online-fix-launcher) starting frmo v2.0.0
+- [Prybar](https://github.com/JonnyBro/prybar) starting from v3.0.0
+- [The Sims 4 Mod Manager](https://github.com/JonnyBro/sims4-mod-manager) starting from v1.0.0
 
 ## Features
 
@@ -31,7 +31,7 @@ Used by:
 
 1. Clone the repository -
    `git clone https://github.com/JonnyBro/jonny-rust-ui.git`.
-1. Run the gallery - `cargo run --example gallery -- red ru`.
+1. Run the gallery - `cargo run --example gallery -- red en`.
 
 The accents are `blue`, `red`, `orange` and `green`, the languages are `en`,
 `ru` and `uk`. You'll need Rust 1.95+, clang, mold and the dev packages for
