@@ -1,25 +1,41 @@
 # jonny-rust-ui
 
 The shared look of my [gpui](https://gpui.rs) apps: color schemes, fonts, the
-window frame and the widgets they have in common. It's built on
-[GPUI Kit](https://gpui-kit.com) and styled after
-[shadcn/ui](https://ui.shadcn.com).
+window frame and the widgets they have in common. Styled after
+[shadcn/ui](https://ui.shadcn.com). Available in English, Russian and
+Ukrainian.
+
+Written in Rust on top of [GPUI Kit](https://gpui-kit.com).
 
 Used by:
 
-- [Quest Sideloader](https://github.com/JonnyBro/quest-sideloader-rust) - soon
-- [OnlineFix Launcher](https://github.com/JonnyBro/online-fix-launcher) - soon
-- [Prybar](https://github.com/JonnyBro/prybar) - soon
-- [The Sims 4 Mod Manager](https://github.com/JonnyBro/sims4-mod-manager) - soon
+- [Quest Sideloader](https://github.com/JonnyBro/quest-sideloader-rust)
+- [OnlineFix Launcher](https://github.com/JonnyBro/online-fix-launcher)
+- [Prybar](https://github.com/JonnyBro/prybar)
+- [The Sims 4 Mod Manager](https://github.com/JonnyBro/sims4-mod-manager)
+
+## Features
+
+- Switch between light and dark color schemes with the app's own accent, the
+  Geist font and an interface scale (`theme`).
+- Build the window from a sidebar, page panels and a status bar (`shell`).
+- Put together page titles, toolbars and form fields (`page`).
+- Draw framed tables, from simple rows to a full `DataTable` (`table`).
+- Show states with badges and dots (`badge`).
+- Lay out the settings page, with the look and language section ready to use
+  (`settings`, `appearance`).
 
 ## Gallery
 
-To see everything without any app, run `cargo run --example gallery -- red ru`.
-The accents are `blue`, `red`, `orange` and `green`, the languages are `en`,
-`ru` and `uk`.
+`examples/gallery.rs` shows every widget in a small working window.
 
-On Linux you'll need clang, mold and the gpui libraries: fontconfig, freetype,
-wayland, xkbcommon, xcb and Vulkan headers.
+1. Clone the repository -
+   `git clone https://github.com/JonnyBro/jonny-rust-ui.git`.
+1. Run the gallery - `cargo run --example gallery -- red ru`.
+
+The accents are `blue`, `red`, `orange` and `green`, the languages are `en`,
+`ru` and `uk`. You'll need Rust 1.95+, clang, mold and the dev packages for
+fontconfig, freetype, Wayland, xkbcommon, xcb and Vulkan.
 
 ## Adding it to an app
 
@@ -36,9 +52,8 @@ wayland, xkbcommon, xcb and Vulkan headers.
    ```
 
 1. Call `theme::apply` when the window opens and when the settings change.
-1. Build the window from `shell::body`, `shell::sidebar` and
-   `shell::status_bar`. `examples/gallery.rs` is a small working window, copy
-   from there.
+1. Build the window from `shell::sidebar`, `shell::body` and
+   `shell::status_bar`. For two pages side by side wrap each in `shell::pane`.
 1. Build the settings from `settings::SettingsPage`. `Section::look` comes first
    and `Section::app` last.
 
